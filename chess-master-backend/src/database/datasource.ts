@@ -11,6 +11,7 @@ import { PushSubscription } from "./entity/push-subscription";
 import { Payment } from "./entity/payment";
 import { BlogPost } from "./entity/blog-post";
 import { Comment } from "./entity/comment";
+import { Puzzle } from "./entity/puzzle";
 
 const defaultConfig: DataSourceOptions = {
   type: "postgres",
@@ -40,6 +41,7 @@ const defaultConfig: DataSourceOptions = {
     Payment,
     BlogPost,
     Comment,
+    Puzzle,
   ],
 };
 

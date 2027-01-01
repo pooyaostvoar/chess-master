@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../contexts/UserContext";
 import { updateUser } from "../services/auth";
-import { Calendar, User, BookOpen, BarChart3, Crown, Copy, Check, Link2 } from "lucide-react";
+import { Calendar, User, BookOpen, BarChart3, Crown, Copy, Check, Link2, Puzzle } from "lucide-react";
 import { usePageMeta } from "../lib/seo";
 
 interface DashCardProps {
@@ -229,6 +229,18 @@ const Dashboard: React.FC = () => {
                 onClick={() => navigate("/edit-profile")}
               />
               {publicProfileCard}
+              <DashCard
+                icon={<Puzzle className="w-8 h-8" />}
+                title="My Puzzles"
+                description="Browse your puzzles and open one to update it"
+                onClick={() => navigate("/puzzles")}
+              />
+              <DashCard
+                icon={<Puzzle className="w-8 h-8" />}
+                title="Create Puzzle"
+                description="Set a position, record the solution, and save it"
+                onClick={() => navigate("/puzzles/new")}
+              />
               <DashCard
                 icon={<BookOpen className="w-8 h-8" />}
                 title="My Bookings"

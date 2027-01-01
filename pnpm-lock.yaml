@@ -361,6 +361,9 @@ importers:
       socket.io-client:
         specifier: ^4.8.3
         version: 4.8.3
+      stockfish:
+        specifier: 19.0.2
+        version: 19.0.2
       tailwind-merge:
         specifier: ^3.4.0
         version: 3.4.0
@@ -9117,6 +9120,10 @@ packages:
   statuses@2.0.2:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
     engines: {node: '>= 0.8'}
+
+  stockfish@19.0.2:
+    resolution: {integrity: sha512-07S8KS41u7LbhlI3cgdl//zeJtBk9/ul3Q2FId9gWXNRXCoNn3D+iURp8DxYDEZtXhrx8lk6MeZR/jg46/eKIA==}
+    hasBin: true
 
   stop-iteration-iterator@1.1.0:
     resolution: {integrity: sha512-eLoXW/DHyl62zxY4SCaIgnRhuMr6ri4juEYARS8E6sCEqzKpOiE521Ucofdx+KnDZl5xmvGYaaKCk5FEOxJCoQ==}
@@ -21058,6 +21065,8 @@ snapshots:
   statuses@2.0.1: {}
 
   statuses@2.0.2: {}
+
+  stockfish@19.0.2: {}
 
   stop-iteration-iterator@1.1.0:
     dependencies:

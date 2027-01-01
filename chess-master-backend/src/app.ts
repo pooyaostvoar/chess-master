@@ -29,6 +29,7 @@ import { adminBlogPostsRouter } from "./api/admin-blog-posts";
 import { adminImagesRouter } from "./api/admin-images";
 import { blogPostsRouter } from "./api/blog-posts";
 import { commentsRouter } from "./api/comments";
+import { puzzlesRouter } from "./api/puzzles";
 import { adminCommentsRouter } from "./api/admin-comments";
 import { gameRouter } from "./api/game/router";
 import { paymentRouter } from "./api/payments/router";
@@ -100,6 +101,7 @@ export function createApp() {
   app.use("/admin/images", adminImagesRouter);
   app.use("/posts", blogPostsRouter);
   app.use("/comments", commentsRouter);
+  app.use("/puzzles", puzzlesRouter);
   app.use("/admin/comments", adminCommentsRouter);
   app.use("/admin/stats", adminStatsRouter);
   app.use("/admin/activity", adminActivityRouter);
