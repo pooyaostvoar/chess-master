@@ -99,6 +99,12 @@ export const blogQueryParsers = {
   q: stringParam(),
 };
 
+export const PUZZLE_PAGE_SIZE = 9;
+
+export const puzzlesQueryParsers = {
+  page: pageParam(),
+};
+
 export const homeQueryParsers = {
   q: stringParam(),
   language: stringParam(),

@@ -36,6 +36,8 @@ import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
 import { ScrollToTop } from "./components/ScrollToTop";
 import { ConsentBanner } from "./components/ConsentBanner";
 import Onboarding from "./pages/Onboarding";
+import CreatePuzzle from "./pages/CreatePuzzle";
+import MyPuzzles from "./pages/MyPuzzles";
 
 const App: React.FC = () => {
   const { user } = useUser();
@@ -135,6 +137,30 @@ const App: React.FC = () => {
                 element={
                   <RequireAuth>
                     <JoinGame />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/puzzles"
+                element={
+                  <RequireAuth>
+                    <MyPuzzles />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/puzzles/new"
+                element={
+                  <RequireAuth>
+                    <CreatePuzzle />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/puzzles/update/:id"
+                element={
+                  <RequireAuth>
+                    <CreatePuzzle />
                   </RequireAuth>
                 }
               />
