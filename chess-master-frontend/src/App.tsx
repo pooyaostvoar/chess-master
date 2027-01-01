@@ -38,6 +38,7 @@ import { ConsentBanner } from "./components/ConsentBanner";
 import Onboarding from "./pages/Onboarding";
 import CreatePuzzle from "./pages/CreatePuzzle";
 import MyPuzzles from "./pages/MyPuzzles";
+import SolvePuzzle from "./pages/SolvePuzzle";
 
 const App: React.FC = () => {
   const { user } = useUser();
@@ -164,6 +165,7 @@ const App: React.FC = () => {
                   </RequireAuth>
                 }
               />
+              <Route path="/puzzles/:id" element={<SolvePuzzle />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/terms-of-service" element={<TermsOfService />} />
               <Route path="/posts" element={<BlogPostsPage />} />

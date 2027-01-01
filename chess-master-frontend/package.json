@@ -39,6 +39,7 @@
     "react-router-dom": "^7.9.6",
     "react-scripts": "5.0.1",
     "socket.io-client": "^4.8.3",
+    "stockfish": "19.0.2",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^4.9.5",
@@ -46,8 +47,9 @@
     "zod": "3.24.2"
   },
   "scripts": {
+    "prestart": "node scripts/copy-stockfish.js",
     "start": "react-scripts start",
-    "prebuild": "node scripts/generate-sitemap.js",
+    "prebuild": "node scripts/copy-stockfish.js && node scripts/generate-sitemap.js",
     "build": "react-scripts build",
     "postbuild": "node scripts/prerender.js",
     "test": "react-scripts test",

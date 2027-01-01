@@ -123,6 +123,16 @@ describe("Puzzles API", () => {
       expect(puzzle.fen).toBe("8/8/5n2/8/8/4N3/8/8 w - - 0 1");
       expect(puzzle.solution).toBe("1. Nc4");
     });
+
+    it("accepts a solution that starts with Black to move", async () => {
+      const puzzle = await createPuzzle({
+        fen: "4k3/8/8/8/8/8/4Q3/4K3 b - - 0 1",
+        solution: "1. ... Kd8 2. Qe7+ *",
+      });
+
+      expect(puzzle.fen).toBe("4k3/8/8/8/8/8/4Q3/4K3 b - - 0 1");
+      expect(puzzle.solution).toBe("1. ... Kd8 2. Qe7+ *");
+    });
   });
 
   describe("GET /puzzles", () => {
