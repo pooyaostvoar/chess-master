@@ -12,6 +12,8 @@ import {
   listMasterStudents,
 } from "../../services/api/puzzle-assignments.api";
 
+const INITIAL_STUDENT_LIST_SIZE = 10;
+
 function studentLabel(student: MasterStudent) {
   const fullName = [student.name, student.lastname]
     .filter(Boolean)
@@ -63,7 +65,7 @@ export function AssignPuzzleDialog({
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return students;
+    if (!needle) return students.slice(0, INITIAL_STUDENT_LIST_SIZE);
     return students.filter((student) => {
       const haystack = [
         student.username,
