@@ -101,8 +101,12 @@ export const blogQueryParsers = {
 
 export const PUZZLE_PAGE_SIZE = 9;
 
+export const PUZZLE_TABS = ["created", "assigned", "assigned-by"] as const;
+export type PuzzleTab = (typeof PUZZLE_TABS)[number];
+
 export const puzzlesQueryParsers = {
   page: pageParam(),
+  tab: literalParam(PUZZLE_TABS, "created"),
 };
 
 export const homeQueryParsers = {

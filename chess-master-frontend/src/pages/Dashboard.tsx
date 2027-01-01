@@ -232,7 +232,7 @@ const Dashboard: React.FC = () => {
               <DashCard
                 icon={<Puzzle className="w-8 h-8" />}
                 title="My Puzzles"
-                description="Browse your puzzles and open one to update it"
+                description="See puzzles you created, puzzles assigned to you, and puzzles you assigned"
                 onClick={() => navigate("/puzzles")}
               />
               <DashCard
@@ -270,6 +270,12 @@ const Dashboard: React.FC = () => {
                 onClick={() => navigate("/edit-profile")}
               />
               {publicProfileCard}
+              <DashCard
+                icon={<Puzzle className="w-8 h-8" />}
+                title="My Puzzles"
+                description="Open puzzles that were assigned to you"
+                onClick={() => navigate("/puzzles")}
+              />
               <DashCard
                 icon={<BookOpen className="w-8 h-8" />}
                 title="My Bookings"

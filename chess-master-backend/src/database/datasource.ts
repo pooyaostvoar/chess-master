@@ -12,6 +12,7 @@ import { Payment } from "./entity/payment";
 import { BlogPost } from "./entity/blog-post";
 import { Comment } from "./entity/comment";
 import { Puzzle } from "./entity/puzzle";
+import { PuzzleAssignment } from "./entity/puzzle-assignment";
 
 const defaultConfig: DataSourceOptions = {
   type: "postgres",
@@ -42,6 +43,7 @@ const defaultConfig: DataSourceOptions = {
     BlogPost,
     Comment,
     Puzzle,
+    PuzzleAssignment,
   ],
 };
 

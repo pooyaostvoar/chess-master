@@ -194,15 +194,13 @@ const Layout: React.FC = () => {
                       </DropdownMenuItem>
                     )}
 
-                    {user.isMaster && (
-                      <DropdownMenuItem
-                        onClick={() => navigate("/puzzles")}
-                        className="flex items-center gap-2 text-[#3D2817] focus:bg-[#B8893D]/10 focus:text-[#1F1109]"
-                      >
-                        <Puzzle className="mr-2 h-4 w-4 text-[#8B6F4E]" />
-                        My Puzzles
-                      </DropdownMenuItem>
-                    )}
+                    <DropdownMenuItem
+                      onClick={() => navigate("/puzzles")}
+                      className="flex items-center gap-2 text-[#3D2817] focus:bg-[#B8893D]/10 focus:text-[#1F1109]"
+                    >
+                      <Puzzle className="mr-2 h-4 w-4 text-[#8B6F4E]" />
+                      My Puzzles
+                    </DropdownMenuItem>
 
                     {user.isMaster && (
                       <DropdownMenuItem

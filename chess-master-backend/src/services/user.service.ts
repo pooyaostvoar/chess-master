@@ -1,8 +1,14 @@
-import { isValidCountryCode, MasterOnboardingStep } from "@chess-master/schemas";
+import {
+  isValidCountryCode,
+  MasterOnboardingStep,
+  masterStudentListSchema,
+} from "@chess-master/schemas";
 import { AppDataSource } from "../database/datasource";
 import { User } from "../database/entity/user";
 import type { LichessRatingsMap, ProfileSections } from "../database/entity/user";
+import { ScheduleSlot } from "../database/entity/schedule-slots";
 import { UserStatus } from "../database/entity/types";
+import { MasterStudentsForbiddenError } from "../errors/user-errors";
 
 export interface UpdateUserData {
   email?: string;
@@ -305,4 +311,54 @@ export async function findUsers(filters: UserFilters): Promise<User[]> {
   }
 
   return await qb.getMany();
+}
+
+async function assertMaster(userId: number) {
+  const user = await AppDataSource.getRepository(User).findOne({
+    where: { id: userId },
+    select: { id: true, isMaster: true, status: true },
+  });
+  if (!user || !user.isMaster || user.status !== UserStatus.Active) {
+    throw new MasterStudentsForbiddenError();
+  }
+}
+
+export async function listMasterStudents(params: {
+  masterId: number;
+  q?: string;
+}) {
+  await assertMaster(params.masterId);
+
+  const query = AppDataSource.getRepository(User)
+    .createQueryBuilder("student")
+    .innerJoin(
+      ScheduleSlot,
+      "slot",
+      'slot."reservedById" = student.id AND slot."masterId" = :masterId',
+      { masterId: params.masterId }
+    )
+    .where("student.status = :status", { status: UserStatus.Active })
+    .distinct(true)
+    .orderBy("student.username", "ASC");
+
+  if (params.q) {
+    query.andWhere(
+      `(
+        student.username ILIKE :q
+        OR student.name ILIKE :q
+        OR student.lastname ILIKE :q
+      )`,
+      { q: `%${params.q}%` }
+    );
+  }
+
+  const students = await query.getMany();
+  return masterStudentListSchema.parse({
+    items: students.map((student) => ({
+      id: student.id,
+      username: student.username,
+      name: student.name,
+      lastname: student.lastname,
+    })),
+  });
 }
