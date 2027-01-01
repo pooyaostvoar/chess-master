@@ -2,18 +2,33 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Chessboard } from "react-chessboard";
 import { Trash2 } from "lucide-react";
-import type { PuzzleRecord } from "@chess-master/schemas";
+import { PuzzleStatus, type PuzzleRecord } from "@chess-master/schemas";
 import { useUser } from "../contexts/UserContext";
 import { deletePuzzle, listPuzzles } from "../services/api/puzzles.api";
+import {
+  listPuzzlesAssignedByMe,
+  listPuzzlesAssignedToMe,
+} from "../services/api/puzzle-assignments.api";
 import { usePageMeta } from "../lib/seo";
 import { Pagination } from "../components/Pagination";
 import { useUrlQuery } from "../hooks/useUrlQuery";
-import { PUZZLE_PAGE_SIZE, puzzlesQueryParsers } from "../lib/urlQuery";
+import {
+  PUZZLE_PAGE_SIZE,
+  puzzlesQueryParsers,
+  type PuzzleTab,
+} from "../lib/urlQuery";
 import {
   boardOrientationForTurn,
   fenToPosition,
   fenTurn,
 } from "../components/puzzles/puzzleBoard";
+import { AssignPuzzleDialog } from "../components/puzzles/AssignPuzzleDialog";
+
+const MASTER_TABS: Array<{ id: PuzzleTab; label: string }> = [
+  { id: "created", label: "Created" },
+  { id: "assigned", label: "Assigned to me" },
+  { id: "assigned-by", label: "Assigned by me" },
+];
 
 function PuzzlePreview({ puzzle }: { puzzle: PuzzleRecord }) {
   return (
@@ -44,9 +59,13 @@ const MyPuzzles: React.FC = () => {
   const [total, setTotal] = useState(0);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [assignPuzzle, setAssignPuzzle] = useState<PuzzleRecord | null>(null);
+
+  const isMaster = Boolean(user?.isMaster);
+  const activeTab: PuzzleTab = isMaster ? query.tab : "assigned";
 
   useEffect(() => {
-    if (!user?.isMaster || !user.id) {
+    if (!user?.id) {
       setLoading(false);
       return;
     }
@@ -55,11 +74,33 @@ const MyPuzzles: React.FC = () => {
     setLoading(true);
     setError(null);
 
-    listPuzzles({
-      page: query.page,
-      pageSize: PUZZLE_PAGE_SIZE,
-      masterId: user.id,
-    })
+    const load = async () => {
+      if (activeTab === "created") {
+        return listPuzzles({
+          page: query.page,
+          pageSize: PUZZLE_PAGE_SIZE,
+          masterId: user.id,
+        });
+      }
+
+      const result =
+        activeTab === "assigned-by"
+          ? await listPuzzlesAssignedByMe({
+              page: query.page,
+              pageSize: PUZZLE_PAGE_SIZE,
+            })
+          : await listPuzzlesAssignedToMe({
+              page: query.page,
+              pageSize: PUZZLE_PAGE_SIZE,
+            });
+
+      return {
+        items: result.items.map((assignment) => assignment.puzzle),
+        total: result.total,
+      };
+    };
+
+    load()
       .then((result) => {
         if (cancelled) return;
         setPuzzles(result.items);
@@ -79,7 +120,7 @@ const MyPuzzles: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [query.page, user?.id, user?.isMaster, reloadKey]);
+  }, [activeTab, query.page, user?.id, reloadKey]);
 
   const totalPages = Math.max(1, Math.ceil(total / PUZZLE_PAGE_SIZE));
 
@@ -102,43 +143,66 @@ const MyPuzzles: React.FC = () => {
     }
   };
 
-  if (!user?.isMaster) {
-    return (
-      <div className="bg-[#FAF5EB] min-h-screen flex items-center justify-center px-5">
-        <div className="bg-white border border-[#1F1109]/[0.12] rounded-xl p-8 max-w-md text-center">
-          <h1
-            className="text-2xl text-[#1F1109] mb-2"
-            style={{ fontFamily: "Georgia, serif" }}
-          >
-            Masters only
-          </h1>
-          <p className="text-[#5C4631]">Only masters can manage puzzles.</p>
-        </div>
-      </div>
-    );
-  }
+  const openPuzzle = (puzzle: PuzzleRecord) => {
+    if (activeTab === "created") {
+      navigate(`/puzzles/update/${puzzle.id}`);
+      return;
+    }
+    navigate(`/puzzles/${puzzle.id}`);
+  };
+
+  const emptyMessage =
+    activeTab === "created"
+      ? "You have not created any puzzles yet."
+      : activeTab === "assigned-by"
+        ? "You have not assigned any puzzles to someone else yet."
+        : "No puzzles have been assigned to you yet.";
 
   return (
     <div className="bg-[#FAF5EB] min-h-screen">
-      <div className="bg-[#F4ECDD] border-b border-[#1F1109]/[0.08]">
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8 sm:py-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <h1
-            className="text-2xl sm:text-3xl font-medium text-[#1F1109] leading-[1.1] tracking-[-0.01em]"
-            style={{ fontFamily: "Georgia, 'Playfair Display', serif" }}
-          >
-            My puzzles
-          </h1>
-          <button
-            type="button"
-            onClick={() => navigate("/puzzles/new")}
-            className="self-start sm:self-auto px-5 py-2.5 rounded-lg bg-[#B8893D] text-[#1F1109] font-medium hover:bg-[#A67B30]"
-          >
-            New puzzle
-          </button>
-        </div>
-      </div>
-
       <div className="max-w-5xl mx-auto px-5 sm:px-8 py-8">
+        {isMaster && (
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <div
+              className="flex flex-wrap gap-2"
+              role="tablist"
+              aria-label="Puzzle lists"
+            >
+              {MASTER_TABS.map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() =>
+                      void setQuery(
+                        { tab: tab.id, page: 1 },
+                        { history: "push" }
+                      )
+                    }
+                    className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${
+                      selected
+                        ? "bg-[#B8893D] text-[#1F1109] border-[#B8893D]"
+                        : "bg-white text-[#3D2817] border-[#1F1109]/[0.12] hover:border-[#1F1109]/25"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate("/puzzles/new")}
+              className="px-5 py-2 rounded-lg bg-[#B8893D] text-[#1F1109] text-sm font-medium hover:bg-[#A67B30]"
+            >
+              New puzzle
+            </button>
+          </div>
+        )}
+
         {loading ? (
           <p className="text-sm text-[#6B5640] py-16 text-center">
             Loading puzzles...
@@ -147,16 +211,16 @@ const MyPuzzles: React.FC = () => {
           <p className="text-sm text-[#7A2E2E] py-16 text-center">{error}</p>
         ) : puzzles.length === 0 ? (
           <div className="text-center py-16">
-            <p className="text-sm text-[#6B5640] mb-4">
-              You have not created any puzzles yet.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigate("/puzzles/new")}
-              className="px-5 py-2.5 rounded-lg bg-[#B8893D] text-[#1F1109] font-medium hover:bg-[#A67B30]"
-            >
-              New puzzle
-            </button>
+            <p className="text-sm text-[#6B5640] mb-4">{emptyMessage}</p>
+            {isMaster && activeTab === "created" && (
+              <button
+                type="button"
+                onClick={() => navigate("/puzzles/new")}
+                className="px-5 py-2.5 rounded-lg bg-[#B8893D] text-[#1F1109] font-medium hover:bg-[#A67B30]"
+              >
+                New puzzle
+              </button>
+            )}
           </div>
         ) : (
           <>
@@ -171,7 +235,7 @@ const MyPuzzles: React.FC = () => {
                 >
                   <button
                     type="button"
-                    onClick={() => navigate(`/puzzles/update/${puzzle.id}`)}
+                    onClick={() => openPuzzle(puzzle)}
                     className="w-full text-left"
                   >
                     <PuzzlePreview puzzle={puzzle} />
@@ -179,21 +243,33 @@ const MyPuzzles: React.FC = () => {
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => navigate(`/puzzles/update/${puzzle.id}`)}
+                      onClick={() => openPuzzle(puzzle)}
                       className="min-w-0 flex-1 text-left text-sm font-medium text-[#1F1109] truncate"
                     >
                       {puzzle.title}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDelete(puzzle)}
-                      disabled={deletingId === puzzle.id}
-                      aria-label={`Delete ${puzzle.title}`}
-                      className="shrink-0 p-1 rounded text-[#7A2E2E] hover:bg-[#7A2E2E]/[0.08] disabled:opacity-50"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {activeTab === "created" && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(puzzle)}
+                        disabled={deletingId === puzzle.id}
+                        aria-label={`Delete ${puzzle.title}`}
+                        className="shrink-0 p-1 rounded text-[#7A2E2E] hover:bg-[#7A2E2E]/[0.08] disabled:opacity-50"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
+                  {activeTab === "created" &&
+                    puzzle.status === PuzzleStatus.PUBLISHED && (
+                      <button
+                        type="button"
+                        onClick={() => setAssignPuzzle(puzzle)}
+                        className="mt-3 w-full px-3 py-2 rounded-lg border border-[#1F1109]/[0.12] text-sm font-medium text-[#1F1109] hover:border-[#B8893D] hover:bg-[#B8893D]/10"
+                      >
+                        Assign
+                      </button>
+                    )}
                 </div>
               ))}
             </div>
@@ -207,6 +283,13 @@ const MyPuzzles: React.FC = () => {
           </>
         )}
       </div>
+      <AssignPuzzleDialog
+        puzzle={assignPuzzle}
+        open={assignPuzzle != null}
+        onOpenChange={(open) => {
+          if (!open) setAssignPuzzle(null);
+        }}
+      />
     </div>
   );
 };

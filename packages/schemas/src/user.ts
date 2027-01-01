@@ -108,6 +108,28 @@ export type GetMeUser = z.infer<typeof getMeUserSchema>;
 
 export const userListSchema = z.array(userSchemaBase);
 
+const optionalQueryValue = (value: unknown) =>
+  value === "" || value === undefined || value === null ? undefined : value;
+
+export const masterStudentQuerySchema = z.object({
+  q: z.preprocess(optionalQueryValue, z.string().trim().min(1).max(80).optional()),
+});
+
+export const masterStudentSchema = z.object({
+  id: z.number().int().positive(),
+  username: z.string(),
+  name: z.string().nullish(),
+  lastname: z.string().nullish(),
+});
+
+export const masterStudentListSchema = z.object({
+  items: z.array(masterStudentSchema),
+});
+
+export type MasterStudentQuery = z.infer<typeof masterStudentQuerySchema>;
+export type MasterStudent = z.infer<typeof masterStudentSchema>;
+export type MasterStudentList = z.infer<typeof masterStudentListSchema>;
+
 export const userQuerySchema = z.object({
   username: z.string().min(1).optional(),
   email: z.string().optional(),
